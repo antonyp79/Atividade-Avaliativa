@@ -1,0 +1,376 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b6e5f">
+<title>Detector de Fake — Você Compartilharia?</title>
+<style>
+:root{--bg:#e9eef6;--card:#fff;--ink:#0b1220;--muted:#465a75;--brand:#0b6e5f;--brand-2:#075247;
+--navy:#1f2a44;--linha:#d7dfea;--amarelo:#fde68a;--sombra:0 10px 30px rgba(15,23,42,.10)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+font-size:17px;line-height:1.55;color:var(--ink);background:var(--bg);min-height:100vh}
+[hidden]{display:none!important}
+.topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;
+gap:.5rem;padding:.55rem .9rem;background:#fff;border-bottom:1px solid var(--linha)}
+.marca{font-weight:800;font-size:1rem;display:flex;align-items:center;gap:.35rem}
+.btn-audio{display:flex;align-items:center;gap:.35rem;min-height:44px;padding:.35rem .75rem;
+font:inherit;font-size:.88rem;font-weight:800;color:var(--ink);background:#fff;
+border:2px solid var(--linha);border-radius:999px;cursor:pointer}
+.btn-audio[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+main{max-width:520px;margin:0 auto;padding:1rem .9rem 3rem}
+.screen{display:none}
+.screen.active{display:block}
+.hero{background:var(--card);border-radius:22px;padding:1.4rem 1.1rem;box-shadow:var(--sombra);text-align:center}
+.hero h1{margin:.2rem 0 0;font-size:1.9rem;line-height:1.15;letter-spacing:-.02em}
+.hero .subtitulo{margin:.15rem 0 1rem;font-weight:800;color:var(--brand);font-size:1.05rem}
+.hero .descricao{margin:0 0 1rem;color:var(--muted)}
+.regras{list-style:none;margin:0 0 1.2rem;padding:0;display:grid;gap:.5rem;text-align:left}
+.regras li{background:#f4f7fb;border-radius:12px;padding:.6rem .8rem;font-size:.95rem}
+.dica{font-size:.85rem;color:var(--muted);margin:.9rem 0 0}
+.btn{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;min-height:56px;
+padding:.7rem 1rem;font:inherit;font-size:1.02rem;font-weight:800;border-radius:14px;
+border:2px solid transparent;cursor:pointer}
+.btn:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.btn-primary{background:var(--brand);color:#fff}
+.btn-investigar{background:var(--navy);color:#fff}
+.btn-compartilhar{background:var(--brand);color:#fff}
+.btn-link{width:100%;min-height:44px;padding:.6rem;background:none;border:none;color:var(--brand);
+font:inherit;font-weight:800;font-size:.95rem;text-decoration:underline;cursor:pointer}
+.progresso{display:flex;align-items:center;gap:.6rem;font-size:.85rem;font-weight:800;color:var(--muted);margin-bottom:.8rem}
+.barra{flex:1;height:10px;background:#d5dfec;border-radius:99px;overflow:hidden}
+.barra i{display:block;height:100%;width:0;background:var(--brand);border-radius:99px;transition:width .35s ease}
+#placar{white-space:nowrap;color:var(--ink)}
+.phone{background:#111827;border-radius:30px;padding:6px;box-shadow:var(--sombra)}
+.phone .tela{background:#fff;border-radius:24px;overflow:hidden}
+.phone-status{display:flex;justify-content:space-between;padding:.35rem .9rem;background:#111827;
+color:#e5e7eb;font-size:.72rem}
+.phone-app{display:flex;align-items:center;gap:.65rem;padding:.6rem .8rem;color:#fff;background:var(--brand-2)}
+.app-insta{background:linear-gradient(120deg,#7c3aed,#db2777,#f59e0b)}
+.app-x{background:#000}
+.app-avatar{flex:0 0 auto;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.22);
+display:grid;place-items:center;font-size:1.15rem}
+.app-info{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.app-title{font-weight:800;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app-sub{font-size:.75rem;opacity:.85}
+.phone-body{padding:.85rem;min-height:230px}
+.body-chat{background:#e5ddd5}
+.body-post{background:#f1f5f9}
+.body-x{background:#fff}
+.dia{text-align:center;margin-bottom:.6rem}
+.dia span{background:rgba(255,255,255,.75);padding:.15rem .6rem;border-radius:8px;font-size:.72rem;color:#5b6b7f}
+.bolha{background:#fff;border-radius:14px;border-top-left-radius:4px;padding:.7rem .8rem .35rem;
+font-size:1rem;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.remetente{display:block;font-size:.78rem;font-weight:800;color:var(--brand);margin-bottom:.15rem}
+.bolha-hora{display:block;text-align:right;font-size:.7rem;color:#64748b;margin-top:.3rem}
+.post{background:#fff;border-radius:14px;padding:.8rem;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.x-post{border-radius:0;box-shadow:none;padding:.9rem .3rem}
+.post-head,.x-head{display:flex;align-items:center;gap:.5rem;font-size:.9rem;margin-bottom:.6rem}
+.post-avatar{width:34px;height:34px;border-radius:50%;background:#eef2f7;display:grid;place-items:center;font-size:1.05rem}
+.x-id{display:flex;flex-direction:column;line-height:1.25}
+.x-handle{font-size:.78rem;color:#64748b}
+.post-img{height:160px;border-radius:12px;background:linear-gradient(140deg,#1e293b,#0f172a);
+display:grid;place-items:center;font-size:3.4rem;margin-bottom:.7rem}
+.post-text{margin:0 0 .6rem;font-size:1rem}
+.post-actions{display:flex;gap:1rem;font-size:.82rem;color:#475569;border-top:1px solid #e8eef6;padding-top:.55rem}
+mark{background:transparent;color:inherit;padding:0;border-radius:4px;transition:background .3s}
+.phone.revelado mark{background:var(--amarelo);box-shadow:0 0 0 3px var(--amarelo);font-weight:700}
+.acoes{margin-top:1rem;display:grid;gap:.6rem}
+.pergunta{margin:0 0 .1rem;font-weight:800;font-size:1.05rem;text-align:center}
+.feedback{margin-top:1rem;background:var(--card);border-radius:18px;padding:1rem;
+box-shadow:var(--sombra);border:2px solid var(--linha)}
+.feedback.ok{border-color:#86efac}
+.feedback.erro{border-color:#fca5a5}
+.feedback.aviso{border-color:#fcd34d}
+.fb-head{display:flex;gap:.7rem;align-items:flex-start}
+.fb-icone{font-size:1.9rem;line-height:1}
+.fb-titulo{display:block;font-size:1.12rem;font-weight:800}
+.fb-pontos{display:inline-block;margin-top:.3rem;font-size:.82rem;font-weight:800;padding:.15rem .55rem;
+border-radius:999px;background:#e2f7ec;color:#065f46}
+.fb-pontos.zero{background:#fee2e2;color:#991b1b}
+.fb-texto{margin:.7rem 0 0}
+.fb-titulo-sec{margin:1rem 0 .5rem;font-size:.95rem;font-weight:800}
+.lista-sinais{list-style:none;margin:0;padding:0;display:grid;gap:.55rem}
+.lista-sinais li{display:flex;gap:.6rem;background:#f4f7fb;border-radius:12px;padding:.6rem .7rem}
+.lista-sinais .ic{font-size:1.2rem;line-height:1.3}
+.lista-sinais b{display:block;font-size:.95rem}
+.lista-sinais .txt{display:block;font-size:.88rem;color:var(--muted)}
+.fb-explica{margin-top:.9rem;background:#fef9c3;border-radius:12px;padding:.7rem .8rem;font-size:.92rem}
+.fb-botoes{margin-top:1rem;display:grid;gap:.3rem}
+.fim{background:var(--card);border-radius:22px;padding:1.3rem 1.1rem;box-shadow:var(--sombra);text-align:center}
+.fim h2{margin:.2rem 0 .4rem;font-size:1.6rem}
+.pontos-fim{font-size:2.7rem;font-weight:900;color:var(--brand);line-height:1}
+.pontos-fim small{font-size:1rem;color:var(--muted);font-weight:700}
+.faixa{display:inline-block;margin:.7rem 0 1rem;padding:.3rem .85rem;border-radius:999px;
+background:#e2f7ec;color:#065f46;font-weight:800;font-size:.95rem}
+.recap{text-align:left;background:#f4f7fb;border-radius:14px;padding:.85rem 1rem;margin:0 0 1rem}
+.recap h3{margin:.1rem 0 .5rem;font-size:.95rem}
+.recap ul{list-style:none;margin:0;padding:0;display:grid;gap:.45rem;font-size:.9rem}
+.fim-dica{font-size:.95rem;margin:0 0 1rem}
+@media (max-width:380px){.hero h1{font-size:1.6rem}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="marca">📱 <span>Detector de Fake</span></div>
+  <button class="btn-audio" id="btnAudio" aria-pressed="false">
+    <span id="audioIcone" aria-hidden="true">🔇</span><span id="audioTexto">Áudio</span>
+  </button>
+</header>
+<main>
+  <section class="screen active" id="telaInicio">
+    <div class="hero">
+      <h1>Detector de Fake</h1>
+      <p class="subtitulo">Você compartilharia?</p>
+      <p class="descricao">Você é um <b>Detetive Digital</b>. Vão chegar mensagens no seu celular.
+      Em cada uma, decida: <b>compartilhar</b> ou <b>investigar antes</b>.</p>
+      <ul class="regras">
+        <li>👀 Leia a mensagem com atenção</li>
+        <li>🔎 Procure os sinais de desinformação</li>
+        <li>🏅 Ganhe pontos de Detetive Digital</li>
+      </ul>
+      <button class="btn btn-primary" id="btnIniciar">▶ Iniciar missão</button>
+      <p class="dica">Dica: toque em <b>🔇 Áudio</b> no topo para ouvir o jogo em voz alta.</p>
+    </div>
+  </section>
+  <section class="screen" id="telaJogo">
+    <div class="progresso">
+      <span id="progressoTexto">Caso 1 de 5</span>
+      <div class="barra"><i id="progressoBarra"></i></div>
+      <span id="placar">🏅 0</span>
+    </div>
+    <div class="phone" id="phone">
+      <div class="tela">
+        <div class="phone-status"><span id="relogio">09:41</span><span>📶 🔋</span></div>
+        <div class="phone-app" id="appHeader"></div>
+        <div class="phone-body" id="phoneBody"></div>
+      </div>
+    </div>
+    <div class="acoes" id="acoes">
+      <p class="pergunta">O que você faz com esta mensagem?</p>
+      <button class="btn btn-investigar" id="btnInvestigar">🔎 Investigar / Não compartilhar</button>
+      <button class="btn btn-compartilhar" id="btnCompartilhar">📤 Compartilhar agora</button>
+      <button class="btn-link" id="btnOuvirMsg">🔊 Ouvir a mensagem</button>
+    </div>
+    <div class="feedback" id="feedback" hidden aria-live="polite" role="status"></div>
+  </section>
+  <section class="screen" id="telaFim">
+    <div class="fim">
+      <h2>🎉 Missão concluída!</h2>
+      <div class="pontos-fim"><span id="fimPontos">0</span><small> / <span id="fimTotal">50</span> pts</small></div>
+      <div class="faixa" id="fimFaixa">Detetive Digital</div>
+      <div class="recap">
+        <h3>🧠 Lembre-se dos 4 sinais de alerta:</h3>
+        <ul>
+          <li>🚨 <b>Título alarmista</b> — caixa alta, "URGENTE", "BOMBA"</li>
+          <li>🔗 <b>Sem fonte confiável</b> — nenhum link, autor ou site oficial</li>
+          <li>🖼️ <b>Erros ou imagens manipuladas</b> — foto/vídeo sem data e local</li>
+          <li>📤 <b>Apelo urgente para compartilhar</b> — "repasse para 10 amigos"</li>
+        </ul>
+      </div>
+      <p class="fim-dica"><b>Na dúvida, não compartilhe:</b> investigue primeiro. 💪</p>
+      <button class="btn btn-primary" id="btnReiniciar">🔄 Jogar de novo</button>
+    </div>
+  </section>
+</main>
+<script>
+(function(){
+"use strict";
+var CASOS = [{"tipo":"whatsapp","tituloApp":"Família #####","avatar":"👵","hora":"20:15","html":"<mark>URGENTE!!!<\/mark> Vocês viram isso? O Lula morreu em 2023 e o corpo tá congelado no Hospital Sírio-Libanês! <mark>O que a gente vê é um SÓSIA<\/mark>! Os médicos que operaram ele foram assassinados! <mark>COMPARTILHEM ISSO PARA TODO MUNDO SABER DA VERDADE<\/mark>!!!","fake":true,"sinais":[{"ic":"🚨","t":"Título alarmista","d":"Texto em caixa alta tentando causar pânico."},{"ic":"🔗","t":"Sem fonte confiável","d":"Nenhum link, autor ou site oficial é citado."},{"ic":"📤","t":"Pedido de compartilhamento em massa","d":"&quot;COMPARTILHEM ISSO&quot; pede que você espalhe sem verificar."},{"ic":"🖼️","t":"Alegação sem prova","d":"&quot;Médicos assassinados&quot; é uma afirmação grave e completamente sem comprovação."}],"explicacao":"O presidente Lula fez uma cirurgia na cabeça em dezembro de 2024, mais de um ano depois da data da suposta &quot;morte&quot;. Os médicos da equipe dele continuam trabalhando e divulgando boletins médicos. A história do clone circula desde 2022 e nunca teve qualquer prova.","remetente":"Tio Carlos"},{"tipo":"instagram","tituloApp":"@SóVerdadesBrasil100%Seguro2029","avatar":"🇧🇷","hora":"09:41","html":"<mark>BOMBA!<\/mark> Enquanto a COP30 acontece em Belém, um <mark>TORNADO DESTRUIU O PARANÁ<\/mark>! E o barco da COP pegou FOGO no porto! <mark>É o aviso divino<\/mark>! A mídia não mostra isso! <mark>COMPARTILHE ANTES QUE APAGUEM<\/mark>!","fake":true,"sinais":[{"ic":"🚨","t":"Sensacionalismo","d":"&quot;BOMBA!&quot; e &quot;TORNADO DESTRUIU&quot; exageram para gerar pânico."},{"ic":"🖼️","t":"Imagem/vídeo sem contexto","d":"O vídeo do barco incendiado foi criado por inteligência artificial. O tornado no Paraná não tem relação com a COP30."},{"ic":"🕵️","t":"Teoria da conspiração","d":"&quot;É o aviso divino&quot; e &quot;A mídia não mostra&quot; tentam desacreditar a imprensa e explicar o evento com misticismo."},{"ic":"📤","t":"Urgência para compartilhar","d":"&quot;COMPARTILHE ANTES QUE APAGUEM&quot; é uma tática clássica para evitar que você cheque a informação."}],"explicacao":"Durante a primeira semana da COP30, mais de 1.100 postagens foram classificadas como falsas em um único dia. O vídeo do navio em chamas e a ligação com o tornado são exemplos de desinformação que misturam eventos reais (a COP, um tornado) com mentiras para gerar engajamento.","emojiImagem":"🌪️"},{"tipo":"instagram","tituloApp":"@escola_DoutorDo","avatar":"🏫","hora":"09:41","html":"⚠️ COMUNICADO OFICIAL: Devido ao temporal previsto para amanhã (09/12), as aulas estão canceladas. A informação está confirmada no site da Secretaria de Educação: www.educacao.sp.gov.br. Em caso de dúvidas, liguem para (11) 4002-8922 ou enviem e-mail para secretaria@escola.sp.gov.br.","fake":false,"sinais":[{"ic":"✅","t":"Fonte oficial","d":"Cita o site da Secretaria de Educação (.gov.br) e um telefone de contato."},{"ic":"✅","t":"Informação completa","d":"Diz o motivo (temporal) e a data (08/12)."},{"ic":"✅","t":"Sem pedido de repasse","d":"Não pede para compartilhar com ninguém."},{"ic":"✅","t":"Tom informativo","d":"A palavra &quot;ATENÇÃO&quot; é um aviso legítimo, não uma ameaça."}],"explicacao":"Mesmo com fonte oficial, o ideal é confirmar no site antes de repassar. Aqui, a mensagem tem endereço, contato e informação completa — sinais de que é confiável. Nem toda mensagem que chega no grupo é falsa, por isso é importante checar antes de compartilhar.","emojiImagem":"🗞️"},{"tipo":"x","tituloApp":"Notícias Urgentes MG","avatar":"📰","hora":"10:00","html":"<mark>URGENTE<\/mark> Onça pintada é vista passeando no bairro Gutierrez em BH! E em Santa Luzia tem um <mark>JACARÉ NA RUA<\/mark>! Moradores estão em pânico! <mark>O Corpo de Bombeiros está no local<\/mark>! <mark>COMPARTILHEM PARA AVISAR TODO MUNDO<\/mark>!","fake":true,"sinais":[{"ic":"🚨","t":"Alarme e pânico","d":"&quot;URGENTE&quot; e &quot;pânico&quot; tentam criar uma sensação de perigo imediato."},{"ic":"🖼️","t":"Imagem não verificada","d":"As fotos do jacaré e da onça eram montagens. O próprio Corpo de Bombeiros confirmou que não encontrou os animais."},{"ic":"🔗","t":"Fonte vaga","d":"&quot;Moradores&quot; e &quot;Corpo de Bombeiros&quot; são citados, mas nenhum nome, link ou contato oficial é fornecido."},{"ic":"📤","t":"Pedido de repasse","d":"&quot;COMPARTILHEM PARA AVISAR&quot; transforma você em divulgador de um boato."}],"explicacao":"As autoridades de Minas Gerais foram acionadas, fizeram buscas e não encontraram nenhum animal. Em um dos casos, o morador admitiu que a imagem era uma montagem. O selo &quot;encaminhadas com frequência&quot; no WhatsApp é um alerta de que a mensagem é um boato antigo circulando de novo.","usuario":"@noticias_urgentes_mg"},{"tipo":"whatsapp","tituloApp":"Família #####","avatar":"👩","hora":"12:00","html":"Gente, vocês viram? O governo lançou o <mark>Gás do Povo<\/mark>! Quem tá no CadÚnico e tem renda de até meio salário mínimo por pessoa pode receber o botijão de graça. Quem recebe Bolsa Família tem prioridade. A informação tá no site oficial do governo (gov.br/mds). Vou me informar direitinho no CRAS.","fake":false,"sinais":[{"ic":"✅","t":"Fonte oficial","d":"Cita o site do Ministério do Desenvolvimento (gov.br/mds), órgão responsável pelo programa."},{"ic":"✅","t":"Critérios claros","d":"Menciona CadÚnico, renda de até meio salário mínimo e prioridade para Bolsa Família — informações que batem com as regras oficiais."},{"ic":"✅","t":"Tom informativo","d":"Não pede para repassar, não usa caixa alta nem promete milagres."},{"ic":"✅","t":"Orientação segura","d":"Diz para se informar no CRAS, que é o canal correto."}],"explicacao":"O Gás do Povo é um programa real do Governo Federal. Em vez de acreditar em correntes, o cidadão deve procurar o CRAS ou o site oficial para confirmar se tem direito. Mensagens informativas, com fonte e critérios claros, são confiáveis.","remetente":"Tia Claúdia"},{"tipo":"whatsapp","tituloApp":"Mães Atipicas","avatar":"🚸","hora":"13:54","html":"<mark>ATENÇÃO MÃES<\/mark>! Meu filho foi diagnosticado com autismo e <mark>EU CONSEGUI CURAR<\/mark> com o Kit Sanitizante Milagroso! É só dar 3 gotinhas por dia! <mark>A ANVISA NÃO QUER QUE VOCÊ SAIBA DISSO<\/mark>! <mark>ÚLTIMAS UNIDADES<\/mark>! Chama no privado!","fake":true,"sinais":[{"ic":"🚨","t":"Promessa milagrosa","d":"&quot;CONSEGUI CURAR&quot; é uma promessa impossível e perigosa. O autismo não tem cura."},{"ic":"🕵️","t":"Teoria da conspiração","d":"Nenhum li&quot;A ANVISA não quer que você saiba&quot; tenta criar desconfiança nas autoridades de saúde.nk, autor ou site oficial é citado."},{"ic":"🔗","t":"Sem comprovação científica","d":"Nenhum estudo, médico ou instituição é citado. Apenas um relato pessoal."},{"ic":"⏳","t":"Escassez e urgência","d":"&quot;ÚLTIMAS UNIDADES&quot; pressiona você a agir rápido, sem pesquisar."}],"explicacao":"O &quot;Kit Sanitizante&quot; vendido nesses grupos é à base de dióxido de cloro, uma substância tóxica que pode causar sérios problemas de saúde. O autismo não pode ser &quot;curado&quot; com remédios ou kits milagrosos. A ciência reconhece o autismo como uma condição do neurodesenvolvimento, e o apoio deve vir de profissionais de saúde qualificados.","remetente":"Joana da Mercearia"},{"tipo":"x","tituloApp":"Portal Amazônia Real","avatar":"🐆","hora":"15:40","html":"Vídeo impressionante: soldados resgatam onça-pintada exausta no Rio Negro, em Manaus. O animal foi visto nadando por horas e recebeu atendimento da Secretaria de Proteção Animal (Sepet). A operação foi confirmada oficialmente e a onça passa bem. 🎥 G1 Amazonas","fake":false,"sinais":[{"ic":"✅","t":"Fonte verificável","d":"Cita o G1 Amazonas, veículo de imprensa que confirmou o caso."},{"ic":"✅","t":"Órgão oficial","d":"Menciona a Sepet, secretaria responsável pelo resgate."},{"ic":"✅","t":"Sem sensacionalismo","d":"Não usa &quot;URGENTE&quot;, não pede compartilhamento em massa e não distorce o fato."},{"ic":"✅","t":"Contexto","d":"Explica que o animal estava exausto e foi atendido, o que bate com a realidade."}],"explicacao":"O resgate aconteceu de verdade. O vídeo original foi publicado pelo G1 em outubro de 2025 e a Sepet confirmou a operação. Posts que informam com fonte e contexto, sem apelo emocional, são confiáveis. Desconfie apenas de versões que distorcem o fato para gerar pânico ou ódio.","usuario":"@amazonia_real"},{"tipo":"whatsapp","tituloApp":"Noticias Jandai/BR","avatar":"📰","hora":"21:18","html":"<mark>URGENTE!!!<\/mark> Acabei de receber um áudio de uma mulher que diz ser esposa de um biólogo da Fiocruz. Ela fala que <mark>A ÁGUA DO GUANDU ESTÁ CONTAMINADA COM UM VÍRUS<\/mark> e que a Fiocruz foi proibida de divulgar! <mark>NÃO BEBAM ÁGUA DA TORNEIRA<\/mark>! <mark>REPASSEM PARA TODOS OS VIZINHOS<\/mark>!!!","fake":true,"sinais":[{"ic":"🚨","t":"Título alarmista","d":"Texto em caixa alta tentando causar pânico."},{"ic":"🔗","t":"Fonte não verificável","d":"&quot;Uma mulher que diz ser esposa de um biólogo&quot; não é fonte. Não há nome, cargo ou comunicado oficial."},{"ic":"🕵️","t":"Teoria da conspiração","d":"&quot;A Fiocruz foi proibida de divulgar&quot; é uma tática clássica para desacreditar instituições sérias."},{"ic":"📤","t":"Pedido de repasse em massa","d":"&quot;REPASSEM PARA TODOS&quot; tenta transformar você em divulgador do boato."}],"explicacao":"A Fiocruz publicou nota oficial dizendo que o áudio não representa a instituição e que nenhuma análise recente da água do Rio foi feita por ela. A Cedae também nega e afirma que a água do Sistema Guandu passa por monitoramento rigoroso em mais de 35 pontos. Áudios anônimos com apelo emocional e pedido de repasse são o formato preferido dos boatos.","remetente":"Vizinha Claudia"}];
+var $ = function(s){ return document.querySelector(s); };
+if (!CASOS || !CASOS.length) {
+  document.body.innerHTML = '<p style="padding:2rem;font-family:system-ui,sans-serif">' +
+    'Nenhum caso encontrado. Gere o jogo novamente no Gerador de Casos.</p>';
+  return;
+}
+var TOTAL = CASOS.length, indice = 0, pontos = 0, respondido = false;
+var narracaoAuto = false, falaFeedback = '';
+var suportaAudio = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
+function textoLimpo(h){
+  return String(h).replace(/<[^>]+>/g,' ')
+    .replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{2BFF}\u{FE0F}\u{200D}]/gu,' ')
+    .replace(/\s+/g,' ').trim();
+}
+function falar(t){
+  if (!suportaAudio || !t) return;
+  try{
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(t);
+    u.lang = 'pt-BR'; u.rate = 1;
+    var v = window.speechSynthesis.getVoices(), pt = null;
+    for (var i=0;i<v.length;i++){ if(/^pt/i.test(v[i].lang)){ pt = v[i]; if(/BR/i.test(v[i].lang)) break; } }
+    if (pt) u.voice = pt;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+function falaDoCaso(c){
+  var pre;
+  if (c.tipo === 'whatsapp') pre = 'Mensagem de ' + c.remetente + ', no grupo ' + c.tituloApp + '.';
+  else if (c.tipo === 'instagram') pre = 'Publicação de ' + c.tituloApp + '.';
+  else pre = 'Post de ' + c.tituloApp + ' ' + (c.usuario || '') + '.';
+  return pre + ' ' + textoLimpo(c.html);
+}
+function mostrarTela(id){
+  var t = document.querySelectorAll('.screen');
+  for (var i=0;i<t.length;i++) t[i].classList.toggle('active', t[i].id === id);
+  window.scrollTo(0,0);
+}
+function mostrarCaso(){
+  var c = CASOS[indice];
+  respondido = false;
+  $('#progressoTexto').textContent = 'Caso ' + (indice+1) + ' de ' + TOTAL;
+  $('#progressoBarra').style.width = (indice / TOTAL * 100) + '%';
+  $('#placar').textContent = '🏅 ' + pontos;
+  $('#relogio').textContent = c.hora || '09:41';
+  var app = $('#appHeader'), corpo = $('#phoneBody');
+  if (c.tipo === 'whatsapp') {
+    app.className = 'phone-app';
+    app.innerHTML = '<span class="app-avatar">' + c.avatar + '</span>' +
+      '<div class="app-info"><span class="app-title">' + c.tituloApp + '</span>' +
+      '<span class="app-sub">online</span></div>';
+    corpo.className = 'phone-body body-chat';
+    corpo.innerHTML = '<div class="dia"><span>Hoje</span></div>' +
+      '<div class="bolha"><span class="remetente">' + c.remetente + '</span>' + c.html +
+      '<span class="bolha-hora">' + (c.hora||'') + ' ✓✓</span></div>';
+  } else if (c.tipo === 'instagram') {
+    app.className = 'phone-app app-insta';
+    app.innerHTML = '<span class="app-avatar">' + c.avatar + '</span>' +
+      '<div class="app-info"><span class="app-title">' + c.tituloApp + '</span>' +
+      '<span class="app-sub">Publicação</span></div>';
+    corpo.className = 'phone-body body-post';
+    corpo.innerHTML = '<article class="post">' +
+      '<div class="post-head"><span class="post-avatar">' + c.avatar + '</span><b>' + c.tituloApp + '</b></div>' +
+      '<div class="post-img">' + (c.emojiImagem || '🖼️') + '</div>' +
+      '<p class="post-text">' + c.html + '</p>' +
+      '<div class="post-actions"><span>❤️ 1,2 mil</span><span>💬 340</span><span>↗️ Compartilhar</span></div>' +
+      '</article>';
+  } else {
+    app.className = 'phone-app app-x';
+    app.innerHTML = '<span class="app-avatar">' + c.avatar + '</span>' +
+      '<div class="app-info"><span class="app-title">' + c.tituloApp + '</span>' +
+      '<span class="app-sub">Post</span></div>';
+    corpo.className = 'phone-body body-x';
+    corpo.innerHTML = '<article class="post x-post">' +
+      '<div class="x-head"><span class="post-avatar">' + c.avatar + '</span>' +
+      '<div class="x-id"><b>' + c.tituloApp + '</b>' +
+      '<span class="x-handle">' + (c.usuario || '@perfil') + ' · ' + (c.hora||'') + '</span></div></div>' +
+      '<p class="post-text">' + c.html + '</p>' +
+      '<div class="post-actions"><span>💬 128</span><span>🔁 340</span><span>❤️ 1,2 mil</span><span>📊</span></div>' +
+      '</article>';
+  }
+  $('#phone').classList.remove('revelado');
+  var fb = $('#feedback');
+  fb.hidden = true; fb.innerHTML = ''; fb.className = 'feedback';
+  $('#acoes').hidden = false;
+  if (narracaoAuto) falar(falaDoCaso(c));
+}
+function responder(acao){
+  if (respondido) return;
+  respondido = true;
+  var c = CASOS[indice];
+  var correta = c.fake ? 'investigar' : 'compartilhar';
+  var acertou = (acao === correta);
+  if (acertou) pontos += 10;
+  $('#placar').textContent = '🏅 ' + pontos;
+  $('#phone').classList.add('revelado');
+  $('#acoes').hidden = true;
+  var icone, titulo, ptsTxt, clsPts, intro, clsFb;
+  if (c.fake && acertou) {
+    icone='✅'; titulo='Você acertou!'; ptsTxt='+10 pontos de Detetive Digital'; clsPts='';
+    intro='Boa! Você desconfiou da mensagem e decidiu <b>investigar antes de compartilhar</b>. É exatamente assim que um Detetive Digital age. 👏';
+    clsFb='ok';
+  } else if (c.fake && !acertou) {
+    icone='❌'; titulo='Você compartilhou uma notícia falsa!'; ptsTxt='0 pontos neste caso'; clsPts='zero';
+    intro='Não foi dessa vez… mas é errando que se aprende. Veja o que passou batido nesta mensagem:';
+    clsFb='erro';
+  } else if (!c.fake && acertou) {
+    icone='✅'; titulo='Você acertou!'; ptsTxt='+10 pontos de Detetive Digital'; clsPts='';
+    intro='Esta mensagem é <b>confiável</b>: tem fonte oficial, contato e nenhum sinal de alarme. Compartilhar foi seguro.';
+    clsFb='ok';
+  } else {
+    icone='🤔'; titulo='Quase lá!'; ptsTxt='0 pontos neste caso'; clsPts='zero';
+    intro='Não compartilhar nunca é um erro grave: <b>na dúvida, essa é a atitude mais segura</b>. Mas esta mensagem tinha fonte oficial, contato e nenhum sinal de alarme — então podia ser compartilhada com tranquilidade.';
+    clsFb='aviso';
+  }
+  var lista = '';
+  for (var i = 0; i < c.sinais.length; i++){
+    var s = c.sinais[i];
+    lista += '<li><span class="ic">' + s.ic + '</span><div><b>' + s.t + '</b>' +
+             '<span class="txt">' + s.d + '</span></div></li>';
+  }
+  var fb = $('#feedback');
+  fb.className = 'feedback ' + clsFb;
+  fb.innerHTML =
+    '<div class="fb-head"><span class="fb-icone">' + icone + '</span>' +
+      '<div><strong class="fb-titulo">' + titulo + '</strong>' +
+      '<span class="fb-pontos ' + clsPts + '">' + ptsTxt + '</span></div></div>' +
+    '<p class="fb-texto">' + intro + '</p>' +
+    '<h3 class="fb-titulo-sec">' + (c.fake ? '🔍 Sinais de alerta nesta mensagem' : '✅ Por que esta mensagem é confiável') + '</h3>' +
+    '<ul class="lista-sinais">' + lista + '</ul>' +
+    '<div class="fb-explica">💡 <b>Dica de detetive:</b> ' + c.explicacao + '</div>' +
+    '<div class="fb-botoes">' +
+      '<button class="btn btn-primary" id="btnProximo">' +
+        (indice === TOTAL-1 ? 'Ver resultado 🏁' : 'Próximo caso ➜') + '</button>' +
+      '<button class="btn-link" id="btnOuvirFb">🔊 Ouvir esta explicação</button>' +
+    '</div>';
+  fb.hidden = false;
+  falaFeedback = titulo + '. ' + textoLimpo(intro) + ' ';
+  for (var j = 0; j < c.sinais.length; j++){
+    falaFeedback += c.sinais[j].t + ': ' + c.sinais[j].d + ' ';
+  }
+  falaFeedback += ' Dica de detetive: ' + c.explicacao;
+  document.getElementById('btnProximo').addEventListener('click', proximo);
+  var bf = document.getElementById('btnOuvirFb');
+  if (bf) bf.addEventListener('click', function(){ falar(falaFeedback); });
+  if (narracaoAuto) falar(falaFeedback);
+  setTimeout(function(){ fb.scrollIntoView({behavior:'smooth', block:'start'}); }, 80);
+}
+function proximo(){
+  indice++;
+  if (indice >= TOTAL) telaFinal(); else mostrarCaso();
+}
+function telaFinal(){
+  var max = TOTAL * 10, pct = pontos / max, faixa, emoji;
+  if (pct === 1) { faixa='Detetive Digital Master'; emoji='🕵️‍♂️'; }
+  else if (pct >= 0.6) { faixa='Detetive Digital Sênior'; emoji='🔎'; }
+  else if (pct >= 0.3) { faixa='Detetive Digital Aprendiz'; emoji='🧐'; }
+  else { faixa='Detetive Digital em Treinamento'; emoji='🌱'; }
+  $('#fimPontos').textContent = pontos;
+  $('#fimTotal').textContent = max;
+  $('#fimFaixa').textContent = emoji + ' ' + faixa;
+  mostrarTela('telaFim');
+  if (narracaoAuto) falar('Missão concluída! Você fez ' + pontos + ' de ' + max + ' pontos. ' + faixa + '.');
+}
+function iniciar(){
+  indice = 0; pontos = 0; respondido = false;
+  mostrarCaso(); mostrarTela('telaJogo');
+}
+$('#btnIniciar').addEventListener('click', iniciar);
+$('#btnInvestigar').addEventListener('click', function(){ responder('investigar'); });
+$('#btnCompartilhar').addEventListener('click', function(){ responder('compartilhar'); });
+$('#btnOuvirMsg').addEventListener('click', function(){ falar(falaDoCaso(CASOS[indice])); });
+$('#btnReiniciar').addEventListener('click', iniciar);
+if (!suportaAudio) { $('#btnAudio').hidden = true; }
+$('#btnAudio').addEventListener('click', function(){
+  narracaoAuto = !narracaoAuto;
+  this.setAttribute('aria-pressed', String(narracaoAuto));
+  document.getElementById('audioIcone').textContent = narracaoAuto ? '🔊' : '🔇';
+  document.getElementById('audioTexto').textContent = narracaoAuto ? 'Áudio ON' : 'Áudio';
+  if (narracaoAuto) {
+    falar('Narração ativada.');
+    if (document.getElementById('telaJogo').classList.contains('active') && !respondido) {
+      setTimeout(function(){ falar(falaDoCaso(CASOS[indice])); }, 900);
+    }
+  } else if (suportaAudio) { window.speechSynthesis.cancel(); }
+});
+if (suportaAudio) {
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.onvoiceschanged = function(){ window.speechSynthesis.getVoices(); };
+}
+})();
+</script>
+</body>
+</html>
